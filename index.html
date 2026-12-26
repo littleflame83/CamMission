@@ -4581,7 +4581,7 @@
   //
   // - 일기는 이 파일이 아니라 Cloudflare KV(서버)에 저장됩니다.
   // - 로그인 열쇠(토큰)는 ?admin=1 에서 비밀번호를 맞게 입력하면 받아
-  //   이 브라우저(localStorage)에 30일간 보관합니다.
+  //   이 브라우저(localStorage)에 1시간 동안 보관합니다.
   // - 글 한 편 = 날짜 + 제목 + 본문. 같은 날 여러 편도 가능합니다.
   // - 쓰는 도중 탭이 새로고침돼도 잃지 않도록, 입력할 때마다 이 기기에
   //   임시 저장(draft)해두고 저장에 성공하면 지웁니다.
@@ -4613,7 +4613,8 @@
         const t = localStorage.getItem(TOKEN_KEY);
         if (!t) return null;
         const exp = Number(t.split('.')[0]);
-        if (!exp || exp < Date.now()) { localStorage.removeItem(TOKEN_KEY); return null; }
+        // 1시간보다 훨씬 긴 예전(30일짜리) 열쇠도 무효로 처리 (워커도 똑같이 거절함)
+        if (!exp || exp < Date.now() || exp > Date.now() + 61 * 60 * 1000) { localStorage.removeItem(TOKEN_KEY); return null; }
         return t;
       } catch (e) { return null; }
     }
@@ -4650,7 +4651,7 @@
       try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
       setMenuVisible(false);
       hideOverlay();
-      alert('일기장 로그인이 풀렸어요. 주소 끝에 ?admin=1 을 붙여 다시 들어와 주세요. (쓰던 글은 이 기기에 임시 저장돼 있어요)');
+      alert('일기장 로그인이 풀렸어요(1시간이 지나면 자동으로 잠겨요). 주소 끝에 ?admin=1 을 붙여 다시 들어와 주세요. (쓰던 글은 이 기기에 임시 저장돼 있어요)');
     }
 
     // ---------- 날짜 도우미 ----------
